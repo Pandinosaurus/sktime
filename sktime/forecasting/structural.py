@@ -202,7 +202,7 @@ class UnobservedComponents(_StatsModelsAdapter):
     >>> forecaster = UnobservedComponents(level='local linear trend')  # doctest: +SKIP
     >>> forecaster.fit(y)  # doctest: +SKIP
     UnobservedComponents(...)
-    >>> y_pred = forecaster.predict(fh=[1, 2, 3])  # doctest: +SKIP
+    >>> y_pred = forecaster.predict(fh=3)  # doctest: +SKIP
     """
 
     _tags = {
@@ -214,16 +214,14 @@ class UnobservedComponents(_StatsModelsAdapter):
         # python_dependencies: "statsmodels" - inherited from _StatsModelsAdapter
         # estimator type
         # --------------
+        "category": ["statistical"],
         "capability:pred_int": True,
         "capability:pred_int:insample": True,
         "capability:missing_values": False,
         "capability:exogenous": True,
         "capability:random_state": True,
         "property:randomness": "derandomized",
-        # CI and test flags
-        # -----------------
-        "tests:skip_by_name": ["test_predict_time_index_with_X"],
-        # known failure in case of non-contiguous X, see issue #8787
+        "capability:non_contiguous_X": False,
     }
 
     def __init__(
@@ -538,4 +536,11 @@ class UnobservedComponents(_StatsModelsAdapter):
             instance.
             ``create_test_instance`` uses the first (or only) dictionary in ``params``
         """
-        return {"level": "local level"}
+        param1 = {"level": "local level"}
+        param2 = {
+            "level": "local linear trend",
+            "trend": True,
+            "cycle": True,
+            "autoregressive": 2,
+        }
+        return [param1, param2]

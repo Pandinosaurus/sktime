@@ -158,10 +158,11 @@ class StatsModelsARIMA(_StatsModelsAdapter):
     >>> y = load_airline()
     >>> forecaster = StatsModelsARIMA(order=(0, 0, 12))  # doctest: +SKIP
     >>> forecaster.fit(y)  # doctest: +SKIP
-    >>> y_pred = forecaster.predict(fh=[1,2,3])  # doctest: +SKIP
+    >>> y_pred = forecaster.predict(fh=3)  # doctest: +SKIP
     """  # noqa: E501
 
     _tags = {
+        "category": ["statistical"],
         # packaging info
         # --------------
         "authors": ["chadfulton", "bashtage", "jbrockmendel", "arnaujc91"],
@@ -171,10 +172,7 @@ class StatsModelsARIMA(_StatsModelsAdapter):
         "capability:pred_int": True,
         "capability:pred_int:insample": True,
         "python_dependencies": ["statsmodels"],
-        # CI and test flags
-        # -----------------
-        "tests:skip_by_name": ["test_predict_time_index_with_X"],
-        # known failure in case of non-contiguous X, see issue #8787
+        "capability:non_contiguous_X": False,
     }
 
     def __init__(

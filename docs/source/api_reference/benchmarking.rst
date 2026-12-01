@@ -6,8 +6,8 @@ Benchmarking
 
 The :mod:`sktime.benchmarking` module contains functionality to perform benchmarking.
 
-Benchmarking Framework v2
--------------------------
+Benchmarking Framework
+----------------------
 
 .. currentmodule:: sktime.benchmarking.benchmarks
 
@@ -33,101 +33,58 @@ Benchmarking Framework v2
 
     ClassificationBenchmark
 
-Benchmarking Framework v1
--------------------------
-
-.. currentmodule:: sktime.benchmarking.base
+.. currentmodule:: sktime.benchmarking.regression
 
 .. autosummary::
     :toctree: auto_generated/
     :template: class.rst
 
-    BaseMetric
-    BaseResults
-    BaseDataset
-    HDDBaseResults
-    HDDBaseDataset
+    RegressionBenchmark
 
-.. currentmodule:: sktime.benchmarking.data
+Result Loading Utility
+----------------------
 
-.. autosummary::
-    :toctree: auto_generated/
-    :template: class.rst
-
-    UEADataset
-    RAMDataset
-
-
-.. currentmodule:: sktime.benchmarking.evaluation
+.. currentmodule:: sktime.benchmarking.benchmarks
 
 .. autosummary::
     :toctree: auto_generated/
     :template: class.rst
 
-    Evaluator
+    BenchmarkingResults
 
-.. currentmodule:: sktime.benchmarking.experiments
+Storage Backends
+----------------
 
+.. currentmodule:: sktime.benchmarking._storage_handlers
 .. autosummary::
     :toctree: auto_generated/
-    :template: function.rst
+    :template: class.rst
 
-    run_clustering_experiment
-    load_and_run_clustering_experiment
-    run_classification_experiment
-    load_and_run_classification_experiment
+    JSONStorageHandler
+    ParquetStorageHandler
+    CSVStorageHandler
+    NullStorageHandler
 
-.. currentmodule:: sktime.benchmarking.orchestration
+
+Benchmark analyzers
+-------------------
+
+Benchmark analyzers consume the results of ``BaseBenchmark.run`` and
+compute ranking, omnibus / pairwise significance tests, and critical-difference
+diagrams.
+
+.. currentmodule:: sktime.benchmarking.analysis
 
 .. autosummary::
     :toctree: auto_generated/
     :template: class.rst
 
-    Orchestrator
-
-.. currentmodule:: sktime.benchmarking.results
-
-.. autosummary::
-    :toctree: auto_generated/
-    :template: class.rst
-
-    RAMResults
-    HDDResults
-
-.. currentmodule:: sktime.benchmarking.strategies
-
-.. autosummary::
-    :toctree: auto_generated/
-    :template: class.rst
-
-    BaseStrategy
-    BaseSupervisedLearningStrategy
-    TSCStrategy
-    TSRStrategy
-
-.. currentmodule:: sktime.benchmarking.tasks
-
-.. autosummary::
-    :toctree: auto_generated/
-    :template: class.rst
-
-    BaseTask
-    TSCTask
-    TSRTask
-
-.. currentmodule:: sktime.benchmarking.metrics
-
-.. autosummary::
-    :toctree: auto_generated/
-    :template: class.rst
-
-    PairwiseMetric
-    AggregateMetric
-
-
-Post-hoc tests and utilities
-----------------------------
-
-.. currentmodule:: sktime.benchmarking.critical_difference
-
-    plot_critical_difference
+    BaseBenchmarkAnalyzer
+    AverageRank
+    FriedmanTest
+    NemenyiTest
+    WilcoxonSignedRankTest
+    SignTest
+    RankSumTest
+    TwoSampleTTest
+    CriticalDifferenceDiagram

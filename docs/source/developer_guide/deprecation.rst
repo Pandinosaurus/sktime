@@ -96,7 +96,9 @@ The developer sided process takes place in PR made by the developer proposing th
 * **Docstrings should be updated to reflect the deprecation.** Docstrings should be updated to reflect the deprecation/change.
   This typically includes deprecation timelines, pre/post deprecation functionality.
 * **Add a TODO comment in the code for the release manager.**
-  Add a TODO comment to all pieces of code that should be removed or changed, e.g.,: :code:`TODO: remove in v0.11.0`.
+  Add a TODO comment to all pieces of code that should be removed or changed, e.g.,: :code:`# TODO 0.11.0: remove this function`.
+  Start the comment with ``TODO`` directly followed by the version, so a search for the version finds it.
+  Capitalization does not matter, e.g., ``grep -rni "todo.*0.11.0" sktime``.
   The TODO comment should describe all actions in explicit detail (e.g. removal of arguments, removal of functions or blocks of code).
   If changes need to be applied across multiple places, place multiple TODO comments.
   Ensure the result of the TODO actions is tested and does not lead to test breakage when actioned by the release manager.
@@ -176,12 +178,12 @@ and ensure to use ``self._<param_name>`` in the rest of the code instead of
 with a non-default. This warning should always include the name of the estimator/function,
 the version of change, and a clear instruction on how to change the code to retain
 prior behaviour. E.g., ``"Parameter <param_name> of <estimator_name> will change
-default value from <old_value> to <new_value> in sktime version <version_number>.
-To retain prior behaviour, set <param_name> to <old_value> explicitly"``.
+default value from <old_default> to <new_default> in sktime version <version_number>.
+To retain prior behaviour, set <param_name> to <old_default> explicitly"``.
 
 3. add a TODO comment to the code, to remove the warning and change the default value,
 in the next MINOR version cycle. E.g., add the comment
-``# TODO <version_number>: change default of <param_name> to <new_value>,
+``# TODO <version_number>: change default of <param_name> to <new_default>,
 update docstring, and remove warning``,
 at the top of the function or class where the parameter is defined.
 
@@ -317,11 +319,25 @@ Examples to illustrate recipes
 ==============================
 
 Below are example templates for some of the cases above.
-The examples are carried out for a class with ``fit`` / ``predict`` methods,,
+The examples are carried out for a class with ``fit`` / ``predict`` methods,
 but the same principles apply to functions, or classes with other APIs.
+
+**Note**: The examples below use placeholders such as ``<MAJOR>.<MINOR>.0``,
+``<old_default>``, ``<new_default>`` and ``<default>``.
+These should be replaced by actual version numbers and values
+when implementing the deprecation. Whereas ``"changing_value"`` and ``"deprecated"``
+are intended as string literals, and should be used as such in the code.
 
 Changing the default value of a parameter
 -----------------------------------------
+
+This section provides a detailed example of how to change the default value of a
+parameter following the deprecation process outlined above.
+
+Consider an estimator where we want to change the default value of a parameter
+named ``parameter`` from ``<old_default>`` to ``<new_default>`` in version
+``<MAJOR>.<MINOR>.0``. The example shows the code at three stages: before any change,
+during the deprecation period, and after the deprecation period.
 
 Code before any change
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -333,10 +349,10 @@ Code before any change
 
         Parameters
         ----------
-        parameter : str, default="old_default"
+        parameter : str, default=<old_default>
             The parameter description.
         """
-        def __init__(self, parameter="old_default"):
+        def __init__(self, parameter=<old_default>):
             self.parameter = parameter
 
         def fit(self, X, y):
@@ -362,35 +378,35 @@ that the release manager can merge.
 
     from sktime.utils.warnings import warn
 
-    # TODO (release <MAJOR>.<MINOR>.0)
-    # change the default of 'parameter' to <new_value>
+    # TODO <MAJOR>.<MINOR>.0:
+    # change the default of 'parameter' to <new_default>
     # update the docstring for parameter
     class EstimatorName:
         """The old docstring with deprecation info.
 
         Parameters
         ----------
-        parameter : str, default="old_default"
+        parameter : str, default=<old_default>
             The parameter description.
-            Default value of parameter will change to <new_value>
+            Default value of parameter will change to <new_default>
             in version '<MAJOR>.<MINOR>.0'.
         """
         def __init__(self, parameter="changing_value"):
             self.parameter = parameter
-            # TODO (release <MAJOR>.<MINOR>.0)
-            # change the default of 'parameter' to <new_value>
+            # TODO <MAJOR>.<MINOR>.0:
+            # change the default of 'parameter' to <new_default>
             # remove the following 'if' check
             # de-indent the following 'else' check
             if parameter == "changing_value":
                 warn(
                     "in `EstimatorName`, the default value of parameter 'parameter'"
-                    " will change to <new_value> in version '<MAJOR>.<MINOR>.0'. "
+                    " will change to <new_default> in version '<MAJOR>.<MINOR>.0'. "
                     "To keep current behaviour and to silence this warning, "
-                    "set 'parameter' to 'old' explicitly.",
+                    "set 'parameter' to <old_default> explicitly.",
                     category=DeprecationWarning,
                     obj=self,
                 )
-                self._parameter = "old_default"
+                self._parameter = <old_default>
             else:
                 self._parameter = parameter
 
@@ -419,10 +435,10 @@ or by carrying out the TODO action.
 
         Parameters
         ----------
-        parameter : str, default="new_default"
+        parameter : str, default=<new_default>
             The parameter description.
         """
-        def __init__(self, parameter="new_default"):
+        def __init__(self, parameter=<new_default>):
             self.parameter = parameter
             self._parameter = parameter
 
@@ -445,6 +461,14 @@ if it is not used elsewhere in the code.
 Renaming a parameter
 --------------------
 
+This section provides a detailed example of how to rename a parameter
+following the deprecation process outlined above.
+
+Consider an estimator where we want to rename a parameter from ``old_parameter``
+to ``new_parameter`` in version ``<MAJOR>.<MINOR>.0``. The example shows the code
+at three stages: before any change, during the deprecation period,
+and after the deprecation period.
+
 Code before any change
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -455,11 +479,11 @@ Code before any change
 
         Parameters
         ----------
-        old_parameter : str, default="default"
+        old_parameter : str, default=<default>
             The parameter description.
         """
 
-        def __init__(self, old_parameter="default"):
+        def __init__(self, old_parameter=<default>):
             self.old_parameter = old_parameter
 
         def fit(self, X, y):
@@ -493,14 +517,14 @@ that the release manager can merge.
 
         Parameters
         ----------
-        new_parameter : str, default="default"
+        new_parameter : str, default=<default>
             The parameter description.
         """
-        def __init__(self, old_parameter="deprecated", new_parameter="default"):
+        def __init__(self, old_parameter="deprecated", new_parameter=<default>):
             # IMPORTANT: both params need to be written to self during change period
             self.new_parameter = new_parameter
             self.old_parameter = old_parameter
-            # TODO (release <MAJOR>.<MINOR>.0)
+            # TODO <MAJOR>.<MINOR>.0:
             # remove the 'old_parameter' argument from '__init__' signature
             # move 'new_parameter' to the position of 'old_parameter'
             # remove the following 'if' check
@@ -541,14 +565,14 @@ or by carrying out the TODO action.
 .. code:: python
 
     class EstimatorName:
-        """Same as in step 2, no change necessary.
+        """Same as in step 1, no change necessary.
 
         Parameters
         ----------
-        new_parameter : str, default="default"
+        new_parameter : str, default=<default>
             The parameter description.
         """
-       def __init__(self, new_parameter="default"):
+       def __init__(self, new_parameter=<default>):
            self.new_parameter = new_parameter
            self._parameter = new_parameter
 
